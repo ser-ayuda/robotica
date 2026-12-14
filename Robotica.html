@@ -1,0 +1,3004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>M5StickS3 ESP32-S3 — Simulador de Mascota Robótica y Entorno de Código</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora Palette */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Hardware & Blockly tokens */
+      --hw-chassis: #1d272c;
+      --hw-chassis-edge: #0f1619;
+      --hw-bevel: #2c3a42;
+      --hw-m5-accent: #e87a35;
+      --hw-m5-accent-dark: #9c4a17;
+      --hw-screen-bezel: #070a0c;
+      --hw-btn-face: #26343b;
+      --hw-btn-active: #3a4f59;
+      --hw-ir-glow: #ff5c8a;
+      --hw-port-metal: #7a919b;
+
+      --blk-event: #c78b20;
+      --blk-event-border: #916312;
+      --blk-display: #1b8194;
+      --blk-display-border: #125c6b;
+      --blk-input: #2c6db5;
+      --blk-input-border: #1c4b80;
+      --blk-imu: #6f56b8;
+      --blk-imu-border: #4d3987;
+      --blk-audio: #b84a6a;
+      --blk-audio-border: #822f47;
+      --blk-control: #358756;
+      --blk-control-border: #235c3a;
+      --blk-ir: #b8563c;
+      --blk-ir-border: #823925;
+      --blk-text: #f7fafb;
+
+      /* Syntax tokens */
+      --syn-kw: #63c7d6;
+      --syn-fn: #87d69b;
+      --syn-str: #e8b954;
+      --syn-num: #f08c70;
+      --syn-cmt: #6b828c;
+      --syn-type: #a8b5f5;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type Scale (Focused Tool) */
+      --display-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.2rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --ir-tint: color-mix(in srgb, var(--hw-ir-glow) 22%, transparent);
+      --shadow-device: 0 24px 48px color-mix(in srgb, #000000 55%, transparent);
+      --shadow-bezel-inset: inset 0 2px 8px color-mix(in srgb, #000000 85%, transparent);
+      --blk-pill-bg: color-mix(in srgb, #000000 28%, transparent);
+      --blk-pill-border: color-mix(in srgb, #ffffff 22%, transparent);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .header-copy {
+      max-width: 68ch;
+    }
+    .app-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .app-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .status-chip.warn {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+    .status-chip.alert {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+    .status-chip.cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+
+    /* Left Stage: Virtual M5StickS3 */
+    .device-stage-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .device-viewport {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 470px;
+      padding: var(--space-lg) var(--space-md);
+      background: radial-gradient(circle at 50% 42%, var(--surface-container-high) 0%, var(--background) 78%);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      perspective: 950px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .tilt-horizon-guide {
+      position: absolute;
+      inset: var(--space-sm);
+      pointer-events: none;
+      border: 1px dashed color-mix(in srgb, var(--outline) 40%, transparent);
+      border-radius: var(--rounded);
+    }
+
+    .m5-stick-3d {
+      position: relative;
+      width: 214px;
+      padding: 14px 12px 16px;
+      background: linear-gradient(145deg, var(--hw-bevel) 0%, var(--hw-chassis) 18%, var(--hw-chassis-edge) 100%);
+      border: 2px solid var(--outline);
+      border-radius: 16px;
+      box-shadow: var(--shadow-device);
+      transform-style: preserve-3d;
+      transition: transform var(--dur-micro) var(--ease-out);
+      cursor: grab;
+    }
+    .m5-stick-3d:active {
+      cursor: grabbing;
+    }
+
+    /* Signature M5Stick orange/amber collar & top bar */
+    .m5-top-collar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      background: var(--hw-m5-accent);
+      border-radius: 7px 7px 3px 3px;
+      border-bottom: 2px solid var(--hw-m5-accent-dark);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    /* Top IR emitter & status LED */
+    .m5-ir-window {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ir-emitter-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: var(--rounded-full);
+      background: var(--hw-screen-bezel);
+      border: 1px solid var(--hw-m5-accent-dark);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .ir-emitter-dot.firing {
+      background: var(--hw-ir-glow);
+      box-shadow: 0 0 12px 4px var(--hw-ir-glow), 0 0 24px 8px var(--ir-tint);
+    }
+    .ir-wave-badge {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ir-tint);
+      color: var(--hw-ir-glow);
+      border: 1px solid var(--hw-ir-glow);
+      border-radius: var(--rounded-full);
+      padding: 1px 8px;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+    .ir-wave-badge.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    /* Speaker grille */
+    .m5-speaker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .speaker-grille {
+      display: grid;
+      grid-template-columns: repeat(6, 4px);
+      gap: 3px;
+      padding: 3px 5px;
+      background: var(--hw-screen-bezel);
+      border-radius: 4px;
+    }
+    .speaker-hole {
+      width: 4px;
+      height: 4px;
+      border-radius: var(--rounded-full);
+      background: var(--outline);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .speaker-grille.sounding .speaker-hole {
+      background: var(--primary);
+    }
+    .pwr-led {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      box-shadow: 0 0 6px var(--tertiary);
+    }
+    .pwr-led.off {
+      background: var(--secondary);
+      box-shadow: none;
+    }
+
+    /* 1.14" Color TFT Screen */
+    .m5-screen-bezel {
+      background: var(--hw-screen-bezel);
+      border: 2px solid var(--hw-chassis-edge);
+      border-radius: 8px;
+      padding: 5px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-bezel-inset);
+    }
+    .m5-tft-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 135 / 240;
+      border-radius: 4px;
+      background: var(--background);
+    }
+
+    /* Front Button A (M5) */
+    .m5-btn-a {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: linear-gradient(180deg, var(--hw-btn-face) 0%, var(--hw-chassis-edge) 100%);
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--hw-screen-bezel);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .m5-btn-a:hover {
+      border-color: var(--primary);
+    }
+    .m5-btn-a:active,
+    .m5-btn-a.pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--hw-screen-bezel);
+      background: var(--hw-btn-active);
+      border-color: var(--primary);
+    }
+    .m5-btn-a-badge {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--hw-m5-accent);
+      border: 1px solid var(--hw-m5-accent-dark);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Side Button B */
+    .m5-btn-b {
+      position: absolute;
+      right: -18px;
+      top: 120px;
+      width: 16px;
+      min-height: 58px;
+      padding: 0;
+      background: linear-gradient(90deg, var(--hw-m5-accent-dark), var(--hw-m5-accent));
+      border: 1px solid var(--outline);
+      border-left: none;
+      border-radius: 0 6px 6px 0;
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .m5-btn-b:hover {
+      filter: brightness(1.12);
+    }
+    .m5-btn-b:active,
+    .m5-btn-b.pressed {
+      transform: translateX(-3px);
+    }
+
+    /* Side Reset Button (Left) */
+    .m5-btn-rst {
+      position: absolute;
+      left: -15px;
+      top: 140px;
+      width: 13px;
+      min-height: 44px;
+      padding: 0;
+      background: var(--hw-btn-face);
+      border: 1px solid var(--outline);
+      border-right: none;
+      border-radius: 5px 0 0 5px;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.56rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .m5-btn-rst:active,
+    .m5-btn-rst.pressed {
+      transform: translateX(2px);
+    }
+
+    /* Bottom ports (USB-C + Grove) */
+    .m5-bottom-ports {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.62rem;
+      color: var(--on-surface-variant);
+    }
+    .port-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--hw-screen-bezel);
+      border: 1px solid var(--outline-variant);
+    }
+    .port-grove-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--hw-m5-accent);
+    }
+
+    .hardware-caption-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      width: 100%;
+    }
+
+    /* Direct Hardware Action Strip */
+    .quick-hardware-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    /* IMU Tilt Pad & Controls */
+    .imu-controls-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .imu-pad-row {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .tilt-pad {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      border: var(--hairline-strong);
+      cursor: crosshair;
+      touch-action: none;
+      overflow: hidden;
+    }
+    .tilt-pad-crosshair-h,
+    .tilt-pad-crosshair-v {
+      position: absolute;
+      background: var(--outline-variant);
+      pointer-events: none;
+    }
+    .tilt-pad-crosshair-h {
+      left: 0; right: 0; top: 50%; height: 1px;
+    }
+    .tilt-pad-crosshair-v {
+      top: 0; bottom: 0; left: 50%; width: 1px;
+    }
+    .tilt-pad-safezone {
+      position: absolute;
+      left: 28%; top: 28%; width: 44%; height: 44%;
+      border: 1px dashed color-mix(in srgb, var(--tertiary) 45%, transparent);
+      border-radius: var(--rounded);
+      pointer-events: none;
+    }
+    .tilt-pad-puck {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-surface);
+      transform: translate(-50%, -50%);
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 10px var(--cyan-tint);
+    }
+
+    .sliders-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .slider-field {
+      display: grid;
+      gap: 4px;
+    }
+    .slider-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .slider-label-row label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .slider-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .preset-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .preset-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Button B Mode Toggle */
+    .mode-switch-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      background: var(--background);
+      padding: 4px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+    }
+    .mode-switch-btn {
+      min-height: 38px;
+      padding: 6px 8px;
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .mode-switch-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Right Column: Telemetry, Functions & Code */
+    .code-and-telemetry-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-delta.warn { color: var(--warning); }
+    .metric-delta.alert { color: var(--error); }
+    .metric-delta.muted { color: var(--on-surface-variant); }
+
+    /* Serial Monitor */
+    .serial-console {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      color: var(--on-surface-variant);
+      max-height: 112px;
+      overflow-y: auto;
+      display: grid;
+      gap: 3px;
+    }
+    .serial-line {
+      display: flex;
+      gap: var(--space-sm);
+      line-height: 1.35;
+    }
+    .serial-time {
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+    .serial-msg {
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .serial-msg.ok { color: var(--tertiary); }
+    .serial-msg.warn { color: var(--warning); }
+    .serial-msg.err { color: var(--error); }
+    .serial-msg.ir { color: var(--hw-ir-glow); }
+
+    /* Function Filter Bar */
+    .fn-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .fn-card-btn {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      min-height: 44px;
+      display: grid;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .fn-card-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .fn-card-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .fn-card-btn.executing {
+      box-shadow: 0 0 0 2px var(--tertiary);
+    }
+    .fn-card-tag {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+    }
+    .fn-card-name {
+      font-family: var(--font-headline);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Code Environment Tabs */
+    .code-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+      margin-bottom: var(--space-md);
+    }
+    .segmented-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--background);
+      padding: 4px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+    }
+    .seg-tab {
+      min-height: 38px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .seg-tab:hover {
+      color: var(--on-surface);
+    }
+    .seg-tab.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+
+    /* Blockly / UIFlow 2.0 Visual Blocks */
+    .blockly-workspace {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .block-stack-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .block-stack-card.highlighted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .block-stack-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .block-stack-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .block-stack-desc {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .uiflow-blocks-canvas {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      overflow-x: auto;
+    }
+    .blk {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--blk-text);
+      border-radius: 6px;
+      border-bottom: 3px solid transparent;
+      max-width: 100%;
+    }
+    .blk-hat {
+      border-radius: 14px 14px 6px 6px;
+      padding-top: 9px;
+      font-weight: 600;
+    }
+    .blk-indent {
+      margin-left: 18px;
+    }
+    .blk-indent-2 {
+      margin-left: 36px;
+    }
+    .blk-event { background: var(--blk-event); border-bottom-color: var(--blk-event-border); }
+    .blk-display { background: var(--blk-display); border-bottom-color: var(--blk-display-border); }
+    .blk-input { background: var(--blk-input); border-bottom-color: var(--blk-input-border); }
+    .blk-imu { background: var(--blk-imu); border-bottom-color: var(--blk-imu-border); }
+    .blk-audio { background: var(--blk-audio); border-bottom-color: var(--blk-audio-border); }
+    .blk-control { background: var(--blk-control); border-bottom-color: var(--blk-control-border); }
+    .blk-ir { background: var(--blk-ir); border-bottom-color: var(--blk-ir-border); }
+
+    .blk-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: var(--rounded-full);
+      background: var(--blk-pill-bg);
+      border: 1px solid var(--blk-pill-border);
+      font-size: 0.72rem;
+    }
+
+    /* C++ Code Editor View */
+    .cpp-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .cpp-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--hairline);
+    }
+    .cpp-filename {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+    .cpp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .cpp-code-pre {
+      margin: 0;
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+      tab-size: 2;
+    }
+    .syn-kw { color: var(--syn-kw); font-weight: 500; }
+    .syn-fn { color: var(--syn-fn); }
+    .syn-str { color: var(--syn-str); }
+    .syn-num { color: var(--syn-num); }
+    .syn-cmt { color: var(--syn-cmt); font-style: italic; }
+    .syn-type { color: var(--syn-type); }
+
+    /* Hardware Reference Table */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .spec-table th,
+    .spec-table td {
+      padding: var(--space-sm) var(--space-sm);
+      text-align: left;
+      border-bottom: var(--hairline);
+    }
+    .spec-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .spec-table td code {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      color: var(--primary);
+      background: var(--background);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Footer Sources Note */
+    .sources-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive adjustments */
+    @media (max-width: 1040px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .imu-pad-row {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .quick-hardware-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-copy">
+        <h1 class="app-title">M5StickS3 ESP32-S3 — Mascota Robótica Interactiva</h1>
+        <p class="app-subtitle">Simulador de hardware en tiempo real con pantalla TFT 1.14", IMU de 6 ejes, emisor IR, audio chiptune y entorno sincronizado de bloques UIFlow 2.0 y C++ Arduino IDE.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="btn-audio-toggle" onclick="toggleAudio()">
+          <i data-lucide="volume-2" aria-hidden="true"></i>
+          <span id="audio-toggle-label">Audio: Activo</span>
+        </button>
+        <button type="button" class="btn" id="btn-reset-sim" onclick="handleResetClick(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Reiniciar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Virtual M5StickS3 & Direct Manipulation -->
+      <section class="device-stage-col" aria-label="Dispositivo virtual M5StickS3">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="data-label">Hardware Virtual · ESP32-S3</p>
+              <h2 class="section-title">M5StickS3 (1.14" TFT)</h2>
+            </div>
+            <span class="status-chip" id="device-status-chip">Postura OK</span>
+          </div>
+
+          <div class="device-viewport" id="device-viewport">
+            <div class="tilt-horizon-guide" aria-hidden="true"></div>
+
+            <!-- 3D Tilting Hardware Body -->
+            <div class="m5-stick-3d" id="m5-stick-3d" role="region" aria-label="Tarjeta virtual M5StickS3">
+              <!-- Top M5 Orange Accent Collar & IR Emitter -->
+              <div class="m5-top-collar">
+                <span>M5STICKS3</span>
+                <div class="m5-ir-window" title="LED Infrarrojo 940 nm (GPIO 19 / IR TX)">
+                  <span class="ir-wave-badge" id="ir-wave-badge">IR NEC 0x20DF</span>
+                  <span>IR</span>
+                  <div class="ir-emitter-dot" id="ir-emitter-dot"></div>
+                </div>
+              </div>
+
+              <!-- Speaker Grille & Power LED -->
+              <div class="m5-speaker-row">
+                <div class="speaker-grille" id="speaker-grille" aria-label="Altavoz Chiptune">
+                  <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+                  <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+                  <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+                  <span class="speaker-hole"></span><span class="speaker-hole"></span><span class="speaker-hole"></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-family:var(--font-label);font-size:0.6rem;color:var(--on-surface-variant);">S3-RUN</span>
+                  <div class="pwr-led" id="pwr-led"></div>
+                </div>
+              </div>
+
+              <!-- 1.14" TFT Display (135x240) -->
+              <div class="m5-screen-bezel">
+                <canvas id="tft-canvas" class="m5-tft-canvas" width="270" height="480" aria-label="Pantalla TFT a color de 1.14 pulgadas"></canvas>
+              </div>
+
+              <!-- Front Button A (M5) -->
+              <button type="button" class="m5-btn-a" id="hw-btn-a" onclick="pressButtonA()" aria-label="Botón A frontal: cambiar cara y frase de voz">
+                <span>M5</span>
+                <span class="m5-btn-a-badge">BTN A [Tecla A]</span>
+              </button>
+
+              <!-- Side Button B -->
+              <button type="button" class="m5-btn-b" id="hw-btn-b" onclick="pressButtonB()" title="Botón B lateral (Tecla B)" aria-label="Botón B lateral: cambiar fondo o activar LED IR">
+                BTN B
+              </button>
+
+              <!-- Side Reset Button -->
+              <button type="button" class="m5-btn-rst" id="hw-btn-rst" onclick="rebootDevice()" title="Reiniciar ESP32-S3" aria-label="Botón Reset lateral">
+                RST
+              </button>
+
+              <!-- Bottom USB-C & Grove HY2.0-4P -->
+              <div class="m5-bottom-ports">
+                <span class="port-pill">USB-C OTG</span>
+                <span class="port-pill"><span class="port-grove-dot"></span>GROVE I2C</span>
+              </div>
+            </div>
+
+            <div class="hardware-caption-bar">
+              <span class="status-chip cyan" id="chip-expr">Cara: Feliz</span>
+              <span class="status-chip" id="chip-bg">Fondo: Noche Estelar</span>
+            </div>
+          </div>
+
+          <!-- Direct Hardware Action Controls -->
+          <div class="quick-hardware-actions">
+            <button type="button" class="btn btn-primary" onclick="pressButtonA()">
+              <i data-lucide="smile" aria-hidden="true"></i>
+              <span>Botón A: Cara y Voz</span>
+            </button>
+            <button type="button" class="btn" onclick="pressButtonB()">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span id="btn-b-action-label">Botón B: Cambiar Fondo</span>
+            </button>
+          </div>
+
+          <div style="margin-top: var(--space-md); display: grid; gap: var(--space-xs);">
+            <p class="data-label">Modo del Botón B Lateral</p>
+            <div class="mode-switch-group" role="group" aria-label="Función asignada al Botón B">
+              <button type="button" class="mode-switch-btn active" id="mode-b-bg" onclick="setBtnBMode('bg')">Cambiar Fondo TFT</button>
+              <button type="button" class="mode-switch-btn" id="mode-b-ir" onclick="setBtnBMode('ir')">Activar LED Infrarrojo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMU 6-Axis Tilt Controls -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="data-label">Acelerómetro + Giroscopio (IMU 6 Ejes)</p>
+              <h2 class="section-title">Simulación de Inclinación</h2>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="triggerShake()">
+              <i data-lucide="zap" aria-hidden="true"></i>
+              <span>Sacudir</span>
+            </button>
+          </div>
+
+          <div class="imu-controls-grid">
+            <div class="imu-pad-row">
+              <div>
+                <p class="data-label" style="margin-bottom:var(--space-xs);text-align:center;">Pad 2D</p>
+                <div class="tilt-pad" id="tilt-pad" role="application" aria-label="Control táctil de inclinación Pitch y Roll">
+                  <div class="tilt-pad-crosshair-h"></div>
+                  <div class="tilt-pad-crosshair-v"></div>
+                  <div class="tilt-pad-safezone" title="Zona de postura correcta"></div>
+                  <div class="tilt-pad-puck" id="tilt-pad-puck"></div>
+                </div>
+              </div>
+
+              <div class="sliders-stack">
+                <div class="slider-field">
+                  <div class="slider-label-row">
+                    <label for="slider-roll">Alabeo / Roll (Eje X)</label>
+                    <span class="slider-val" id="val-roll">0°</span>
+                  </div>
+                  <input type="range" id="slider-roll" min="-85" max="85" value="0" oninput="onRollSlider(this.value)">
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label-row">
+                    <label for="slider-pitch">Cabeceo / Pitch (Eje Y)</label>
+                    <span class="slider-val" id="val-pitch">0°</span>
+                  </div>
+                  <input type="range" id="slider-pitch" min="-85" max="85" value="0" oninput="onPitchSlider(this.value)">
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-label-row">
+                    <label for="slider-threshold">Umbral Alerta Postura</label>
+                    <span class="slider-val" id="val-threshold">30°</span>
+                  </div>
+                  <input type="range" id="slider-threshold" min="15" max="55" value="30" oninput="onThresholdSlider(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="data-label" style="margin-bottom:var(--space-xs);">Escenarios de Postura Rápidos</p>
+              <div class="preset-pills">
+                <button type="button" class="preset-btn active" id="preset-upright" onclick="applyTiltPreset(0, 0, 'upright')">Vertical (0°, 0°)</button>
+                <button type="button" class="preset-btn" id="preset-warn-left" onclick="applyTiltPreset(-36, 4, 'warn-left')">Inclinado Izq. (-36°)</button>
+                <button type="button" class="preset-btn" id="preset-alert-right" onclick="applyTiltPreset(62, 8, 'alert-right')">Alerta Derecha (+62°)</button>
+                <button type="button" class="preset-btn" id="preset-facedown" onclick="applyTiltPreset(0, -64, 'facedown')">Boca Abajo (-64°)</button>
+                <button type="button" class="preset-btn" id="preset-backward" onclick="applyTiltPreset(6, 56, 'backward')">Hacia Atrás (+56°)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Telemetry, Function Explorer & Code Viewers -->
+      <section class="code-and-telemetry-col" aria-label="Telemetría y entorno de programación">
+        <!-- Live Telemetry Cards -->
+        <div class="telemetry-grid">
+          <div class="metric-tile">
+            <span class="data-label">Roll / Pitch IMU</span>
+            <span class="metric-value" id="tel-angles">0° / 0°</span>
+            <span class="metric-delta" id="tel-posture-state">Postura correcta</span>
+          </div>
+          <div class="metric-tile">
+            <span class="data-label">Aceleración (g)</span>
+            <span class="metric-value" id="tel-accel">0.00, 0.00</span>
+            <span class="metric-delta muted" id="tel-accel-z">Z: +1.00 g</span>
+          </div>
+          <div class="metric-tile">
+            <span class="data-label">Altavoz Chiptune</span>
+            <span class="metric-value" id="tel-freq">En espera</span>
+            <span class="metric-delta muted" id="tel-wave">Onda cuadrada 8-bit</span>
+          </div>
+          <div class="metric-tile">
+            <span class="data-label">Emisor IR &amp; TFT</span>
+            <span class="metric-value" id="tel-ir-count">0 pulsos</span>
+            <span class="metric-delta muted" id="tel-bg-name">Fondo #1 / 5</span>
+          </div>
+        </div>
+
+        <!-- Serial Console (115200 baud) -->
+        <div class="panel" style="padding: var(--space-md) var(--space-lg);">
+          <div class="panel-header" style="margin-bottom: var(--space-sm);">
+            <span class="data-label">Monitor Serie ESP32-S3 (USB CDC · 115200 baud)</span>
+            <button type="button" class="btn btn-sm" onclick="clearSerial()">Limpiar</button>
+          </div>
+          <div class="serial-console" id="serial-console" aria-live="polite"></div>
+        </div>
+
+        <!-- Synchronized Code & Blocks Environment -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="data-label">Entorno de Programación Sincronizado</p>
+              <h2 class="section-title">Visor de Bloques UIFlow 2.0 y C++ Arduino IDE</h2>
+            </div>
+          </div>
+
+          <!-- Function Focus Selector -->
+          <p class="data-label" style="margin-bottom: var(--space-xs);">Selecciona una función del proyecto para inspeccionar y probar:</p>
+          <div class="fn-selector-grid" role="tablist" aria-label="Funciones de la Mascota Robótica">
+            <button type="button" class="fn-card-btn active" id="fn-btn-all" onclick="selectFunction('all')">
+              <span class="fn-card-tag">Proyecto completo</span>
+              <span class="fn-card-name">Todas las funciones</span>
+            </button>
+            <button type="button" class="fn-card-btn" id="fn-btn-init" onclick="selectFunction('init')">
+              <span class="fn-card-tag">01 · Arranque</span>
+              <span class="fn-card-name">TFT 1.14" e Inicio</span>
+            </button>
+            <button type="button" class="fn-card-btn" id="fn-btn-btnA" onclick="selectFunction('btnA')">
+              <span class="fn-card-tag">02 · Botón A</span>
+              <span class="fn-card-name">Caras y Frases</span>
+            </button>
+            <button type="button" class="fn-card-btn" id="fn-btn-btnB" onclick="selectFunction('btnB')">
+              <span class="fn-card-tag">03 · Botón B</span>
+              <span class="fn-card-name">Fondos y LED IR</span>
+            </button>
+            <button type="button" class="fn-card-btn" id="fn-btn-imu" onclick="selectFunction('imu')">
+              <span class="fn-card-tag">04 · IMU 6 Ejes</span>
+              <span class="fn-card-name">Alertas de Postura</span>
+            </button>
+            <button type="button" class="fn-card-btn" id="fn-btn-audio" onclick="selectFunction('audio')">
+              <span class="fn-card-tag">05 · Altavoz</span>
+              <span class="fn-card-name">Motor Chiptune</span>
+            </button>
+          </div>
+
+          <!-- Environment Mode Tabs -->
+          <div class="code-tabs-bar">
+            <div class="segmented-tabs" role="tablist" aria-label="Vista de programación">
+              <button type="button" class="seg-tab active" id="tab-uiflow" onclick="setCodeTab('uiflow')">Bloques UIFlow 2.0 (Blockly)</button>
+              <button type="button" class="seg-tab" id="tab-cpp" onclick="setCodeTab('cpp')">C++ Arduino IDE</button>
+              <button type="button" class="seg-tab" id="tab-setup" onclick="setCodeTab('setup')">Placa ESP32-S3 y Pines</button>
+            </div>
+            <span class="status-chip cyan" id="active-trace-pill">Listo</span>
+          </div>
+
+          <!-- View 1: UIFlow 2.0 / Scratch Blocks -->
+          <div id="view-uiflow" class="blockly-workspace">
+            <!-- Stack 1: Init & Display -->
+            <article class="block-stack-card" data-fn="init" id="blk-card-init">
+              <div class="block-stack-head">
+                <div>
+                  <h3 class="block-stack-title">1. Inicialización y Bucle Principal (TFT 1.14")</h3>
+                  <p class="block-stack-desc">Configura la pantalla ST7789 (135×240 px), el IMU de 6 ejes y dibuja la mascota robótica.</p>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="rebootDevice()">Probar bloque ▶</button>
+              </div>
+              <div class="uiflow-blocks-canvas" aria-label="Bloques UIFlow 2.0 de inicio">
+                <div class="blk blk-hat blk-event">Al iniciar M5StickS3</div>
+                <div class="blk blk-display blk-indent">Pantalla rotación <span class="blk-pill">0 (Vertical 135×240)</span> brillo <span class="blk-pill">90%</span></div>
+                <div class="blk blk-imu blk-indent">Calibrar <span class="blk-pill">IMU 6 Ejes (Accel + Gyro)</span></div>
+                <div class="blk blk-audio blk-indent">Reproducir chiptune <span class="blk-pill">Arranque_ESP32</span></div>
+                <div class="blk blk-control blk-indent">Por siempre (bucle 30 FPS)</div>
+                <div class="blk blk-control blk-indent-2">M5.update() · leer botones e IMU</div>
+                <div class="blk blk-display blk-indent-2">Dibujar mascota <span class="blk-pill" id="blk-val-expr">cara = Feliz</span> <span class="blk-pill" id="blk-val-bg">fondo = Noche Estelar</span></div>
+              </div>
+            </article>
+
+            <!-- Stack 2: Button A -->
+            <article class="block-stack-card" data-fn="btnA" id="blk-card-btnA">
+              <div class="block-stack-head">
+                <div>
+                  <h3 class="block-stack-title">2. Botón A Frontal — Cambiar Expresión y Frase</h3>
+                  <p class="block-stack-desc">Cada pulsación alterna entre 7 caras animadas, muestra un mensaje y dispara una melodía vocal chiptune.</p>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="pressButtonA()">Probar bloque ▶</button>
+              </div>
+              <div class="uiflow-blocks-canvas" aria-label="Bloques UIFlow 2.0 para Botón A">
+                <div class="blk blk-hat blk-input">Cuando Botón A <span class="blk-pill">wasPressed</span></div>
+                <div class="blk blk-control blk-indent">Cambiar variable <span class="blk-pill">caraActual</span> a <span class="blk-pill">(caraActual + 1) % 7</span></div>
+                <div class="blk blk-display blk-indent">Mostrar etiqueta voz <span class="blk-pill" id="blk-val-phrase">"¡Hola! Listo para crear."</span></div>
+                <div class="blk blk-audio blk-indent">Altavoz tono chiptune para <span class="blk-pill">caraActual</span></div>
+              </div>
+            </article>
+
+            <!-- Stack 3: Button B -->
+            <article class="block-stack-card" data-fn="btnB" id="blk-card-btnB">
+              <div class="block-stack-head">
+                <div>
+                  <h3 class="block-stack-title">3. Botón B Lateral — Cambiar Fondo o Activar LED IR</h3>
+                  <p class="block-stack-desc">Alterna entre los 5 temas de fondo en la pantalla TFT o transmite una trama infrarroja NEC de 940 nm.</p>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="pressButtonB()">Probar bloque ▶</button>
+              </div>
+              <div class="uiflow-blocks-canvas" aria-label="Bloques UIFlow 2.0 para Botón B">
+                <div class="blk blk-hat blk-input">Cuando Botón B <span class="blk-pill">wasPressed</span></div>
+                <div class="blk blk-control blk-indent">Si <span class="blk-pill" id="blk-val-bmode">modoBotonB == "FONDO"</span> entonces</div>
+                <div class="blk blk-display blk-indent-2">Siguiente fondo TFT <span class="blk-pill">(fondoId + 1) % 5</span></div>
+                <div class="blk blk-audio blk-indent-2">Altavoz tono <span class="blk-pill">988 Hz · 70 ms</span></div>
+                <div class="blk blk-control blk-indent">Si no (Modo IR activo)</div>
+                <div class="blk blk-ir blk-indent-2">IR TX enviar código NEC <span class="blk-pill">addr: 0x04 · cmd: 0x08</span></div>
+                <div class="blk blk-audio blk-indent-2">Altavoz pulso IR <span class="blk-pill">1950 Hz · 55 ms</span></div>
+              </div>
+            </article>
+
+            <!-- Stack 4: IMU Posture -->
+            <article class="block-stack-card" data-fn="imu" id="blk-card-imu">
+              <div class="block-stack-head">
+                <div>
+                  <h3 class="block-stack-title">4. IMU 6 Ejes — Alerta de Postura y Reacciones</h3>
+                  <p class="block-stack-desc">Calcula inclinación Roll y Pitch a partir de X, Y, Z. Mueve las pupilas y activa alertas si supera el umbral.</p>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="applyTiltPreset(62, 8, 'alert-right')">Probar alerta ▶</button>
+              </div>
+              <div class="uiflow-blocks-canvas" aria-label="Bloques UIFlow 2.0 para acelerómetro IMU">
+                <div class="blk blk-hat blk-imu">Cada <span class="blk-pill">50 ms</span> leer IMU (ax, ay, az)</div>
+                <div class="blk blk-imu blk-indent">Fijar <span class="blk-pill">roll = atan2(ax, az) · 57.3</span> y <span class="blk-pill">pitch = atan2(ay, az) · 57.3</span></div>
+                <div class="blk blk-display blk-indent">Desplazar pupilas mascota <span class="blk-pill">dx = roll * 0.25</span> <span class="blk-pill">dy = pitch * 0.2</span></div>
+                <div class="blk blk-control blk-indent">Si <span class="blk-pill" id="blk-val-thresh">|roll| &gt; 30° o |pitch| &gt; 30°</span> entonces</div>
+                <div class="blk blk-display blk-indent-2">Mostrar banner alerta <span class="blk-pill">"¡ALERTA POSTURA!"</span></div>
+                <div class="blk blk-audio blk-indent-2">Reproducir alarma chiptune <span class="blk-pill">880 Hz → 620 Hz</span></div>
+              </div>
+            </article>
+
+            <!-- Stack 5: Chiptune Speaker -->
+            <article class="block-stack-card" data-fn="audio" id="blk-card-audio">
+              <div class="block-stack-head">
+                <div>
+                  <h3 class="block-stack-title">5. Motor Chiptune — Síntesis por Altavoz Integrado</h3>
+                  <p class="block-stack-desc">Secuencia arpegios de onda cuadrada usando las notas de cada emoción o alerta de postura.</p>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="playDemoMelody()">Probar melodía ▶</button>
+              </div>
+              <div class="uiflow-blocks-canvas" aria-label="Bloques UIFlow 2.0 para altavoz">
+                <div class="blk blk-hat blk-audio">Definir función <span class="blk-pill">tocarChiptune(notas, duracion_ms)</span></div>
+                <div class="blk blk-control blk-indent">Para cada <span class="blk-pill">frecuencia</span> en lista <span class="blk-pill">notas</span></div>
+                <div class="blk blk-audio blk-indent-2">M5.Speaker.tone <span class="blk-pill">frecuencia Hz</span> durante <span class="blk-pill">duracion_ms</span></div>
+                <div class="blk blk-control blk-indent-2">Esperar <span class="blk-pill">duracion_ms + 15 ms</span></div>
+              </div>
+            </article>
+
+            <!-- Generated MicroPython peek from UIFlow 2.0 -->
+            <div class="cpp-well">
+              <div class="cpp-toolbar">
+                <span class="cpp-filename">MicroPython generado por UIFlow 2.0 (equivalente en vivo)</span>
+                <button type="button" class="btn btn-sm" onclick="copyCode('micropython', this)">Copiar MicroPython</button>
+              </div>
+              <pre class="cpp-code-pre" id="micropython-code-pre"></pre>
+            </div>
+          </div>
+
+          <!-- View 2: C++ Arduino IDE -->
+          <div id="view-cpp" class="hidden">
+            <div class="cpp-well">
+              <div class="cpp-toolbar">
+                <span class="cpp-filename" id="cpp-filename-label">M5StickS3_Mascota_Robotica.ino</span>
+                <div class="cpp-actions">
+                  <button type="button" class="btn btn-sm" onclick="copyCode('cpp', this)">
+                    <i data-lucide="copy" aria-hidden="true"></i>
+                    <span>Copiar C++</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="downloadIno()">
+                    <i data-lucide="download" aria-hidden="true"></i>
+                    <span>Descargar .ino</span>
+                  </button>
+                </div>
+              </div>
+              <pre class="cpp-code-pre" id="cpp-code-pre"></pre>
+            </div>
+          </div>
+
+          <!-- View 3: ESP32-S3 Board & Pinout Configuration -->
+          <div id="view-setup" class="hidden">
+            <div style="display:grid; gap: var(--space-md);">
+              <div class="well">
+                <h3 class="block-stack-title" style="margin-bottom: var(--space-xs);">Arquitectura ESP32-S3 y Periféricos de M5StickS3</h3>
+                <p style="margin:0; color: var(--on-surface-variant); font-size: 0.9rem;">
+                  Basado en el SoC <strong>ESP32-S3</strong> (CPU dual-core Tensilica Xtensa LX7 hasta 240 MHz, 512 KB SRAM, soporte de Flash/PSRAM Octal SPI, USB-OTG nativo con controlador USB Serial/JTAG, Wi-Fi y Bluetooth 5 LE). La librería unificada <code>M5Unified.h</code> detecta automáticamente el mapa de pines de pantalla TFT 1.14", IMU de 6 ejes, botones, altavoz e emisor IR.
+                </p>
+              </div>
+
+              <div class="well" style="overflow-x:auto;">
+                <h3 class="block-stack-title" style="margin-bottom: var(--space-sm);">Ajustes recomendados en Arduino IDE 2.x para ESP32-S3</h3>
+                <table class="spec-table">
+                  <thead>
+                    <tr>
+                      <th>Opción en Herramientas (Tools)</th>
+                      <th>Valor recomendado</th>
+                      <th>Impacto en la placa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>URL Gestor de Placas</td>
+                      <td><code>espressif/arduino-esp32 (package_esp32_index.json)</code></td>
+                      <td>Instala el paquete <code>esp32 by Espressif Systems</code>.</td>
+                    </tr>
+                    <tr>
+                      <td>Placa (Board)</td>
+                      <td><code>M5StickS3</code> / <code>ESP32S3 Dev Module</code></td>
+                      <td>Define el perfil del chip Xtensa LX7 y periféricos S3.</td>
+                    </tr>
+                    <tr>
+                      <td>USB CDC On Boot</td>
+                      <td><code>Enabled</code> (puerto USB nativo)</td>
+                      <td>Evita que el Monitor Serie quede en blanco tras subir el código.</td>
+                    </tr>
+                    <tr>
+                      <td>PSRAM</td>
+                      <td><code>OPI PSRAM</code></td>
+                      <td>Habilita memoria Octal para buffers gráficos de la pantalla TFT.</td>
+                    </tr>
+                    <tr>
+                      <td>Monitor Serie</td>
+                      <td><code>115200 baud</code></td>
+                      <td>Recibe trazas de postura IMU, pulsaciones y códigos IR.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="well" style="overflow-x:auto;">
+                <h3 class="block-stack-title" style="margin-bottom: var(--space-sm);">Flujo rápido con UIFlow 2.0 (Blockly + MicroPython)</h3>
+                <table class="spec-table">
+                  <thead>
+                    <tr>
+                      <th>Paso</th>
+                      <th>Herramienta</th>
+                      <th>Acción clave</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1. Flasheo base</td>
+                      <td><code>M5Burner</code></td>
+                      <td>Graba el firmware UIFlow 2.0 y preconfigura Wi-Fi / Access Code.</td>
+                    </tr>
+                    <tr>
+                      <td>2. Diseño visual</td>
+                      <td><code>uiflow2.m5stack.com</code></td>
+                      <td>Posiciona etiquetas en el UI Layout Manager y arma bloques Blockly.</td>
+                    </tr>
+                    <tr>
+                      <td>3. Ejecución</td>
+                      <td><code>USB o Wi-Fi OTA</code></td>
+                      <td>Traduce bloques a MicroPython y envía el script en 1–3 s.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sources Footer (Plain text attribution, no external links) -->
+    <footer class="sources-footer">
+      <span>Atajos de teclado: <strong>[A]</strong> Botón A · <strong>[B]</strong> Botón B · <strong>[R]</strong> Reiniciar · Arrastra el pad 2D para inclinar el IMU.</span>
+      <span>Basado en documentación técnica de M5Stack UIFlow 2.0, guías de configuración ESP32-S3 Arduino IDE y análisis de emulación ESP32-S3.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. ESTADO Y DATOS DEL SIMULADOR (Template literals para seguridad JS)
+    // =========================================================================
+    const EXPRESSIONS = [
+      {
+        id: 'happy',
+        name: 'Feliz',
+        phrase: `¡Hola! Listo para crear.`,
+        notes: [523.25, 659.25, 783.99, 1046.5]
+      },
+      {
+        id: 'curious',
+        name: 'Curioso',
+        phrase: `¿Qué sensor probamos hoy?`,
+        notes: [440, 554.37, 659.25, 880]
+      },
+      {
+        id: 'wink',
+        name: 'Guiño',
+        phrase: `¡Código compilado sin errores!`,
+        notes: [659.25, 783.99, 987.77]
+      },
+      {
+        id: 'excited',
+        name: 'Entusiasmado',
+        phrase: `¡ESP32-S3 a 240 MHz!`,
+        notes: [587.33, 739.99, 880, 1174.66]
+      },
+      {
+        id: 'thinking',
+        name: 'Pensativo',
+        phrase: `Procesando datos del IMU...`,
+        notes: [392, 440, 493.88]
+      },
+      {
+        id: 'sleepy',
+        name: 'Dormilón',
+        phrase: `Modo bajo consumo activo.`,
+        notes: [349.23, 329.63, 261.63]
+      },
+      {
+        id: 'surprised',
+        name: 'Sorprendido',
+        phrase: `¡Señal recibida por Wi-Fi!`,
+        notes: [523.25, 987.77, 1318.51]
+      }
+    ];
+
+    const BACKGROUNDS = [
+      { id: 'starfield', name: `Noche Estelar`, c1: '#0a141e', c2: '#13283d', accent: '#63c7d6' },
+      { id: 'matrix', name: `Ciber Matrix`, c1: '#071712', c2: '#0f2e22', accent: '#87d69b' },
+      { id: 'sunset', name: `Atardecer Cálido`, c1: '#231320', c2: '#47212a', accent: '#f08c70' },
+      { id: 'blueprint', name: `Laboratorio Retro`, c1: '#0d1c2e', c2: '#163554', accent: '#79c2ff' },
+      { id: 'aurora', name: `Aurora Boreal`, c1: '#0c1618', c2: '#18363c', accent: '#87d69b' }
+    ];
+
+    const CPP_SECTIONS = {
+      all: `/*  M5StickS3 (ESP32-S3) — Mascota Robótica y Monitor Interactivo
+    Arduino IDE 2.x · Herramientas:
+      Placa:            M5StickS3 / ESP32S3 Dev Module
+      USB CDC On Boot:  Enabled
+      PSRAM:            OPI PSRAM
+      Monitor Serie:    115200 baud                                */
+
+#include <M5Unified.h>
+#include <IRremoteESP8266.h>
+#include <IRsend.h>
+#include <math.h>
+
+const uint16_t IR_LED_PIN = 19; // Emisor IR integrado
+IRsend irsend(IR_LED_PIN);
+
+int caraActual = 0;
+int fondoActual = 0;
+bool modoBtnB_IR = false; // false = cambiar fondo, true = emitir IR
+float umbralPostura = 30.0f;
+unsigned long ultimaAlertaMs = 0;
+
+const char* FRASES[7] = {
+  "Hola! Listo para crear.",
+  "Que sensor probamos hoy?",
+  "Codigo compilado sin errores!",
+  "ESP32-S3 a 240 MHz!",
+  "Procesando datos del IMU...",
+  "Modo bajo consumo activo.",
+  "Senal recibida por Wi-Fi!"
+};
+
+void tocarChiptune(const uint16_t* notas, int cantidad, int durMs) {
+  for (int i = 0; i < cantidad; i++) {
+    M5.Speaker.tone(notas[i], durMs);
+    delay(durMs + 15);
+  }
+}
+
+void dibujarMascota(float roll, float pitch, bool alerta) {
+  M5.Display.fillScreen(alerta ? TFT_MAROON : TFT_NAVY);
+  int cx = 67 + (int)(roll * 0.25f);
+  int cy = 105 + (int)(pitch * 0.20f);
+  M5.Display.fillCircle(cx - 20, cy, 10, TFT_CYAN);
+  M5.Display.fillCircle(cx + 20, cy, 10, TFT_CYAN);
+  M5.Display.setCursor(8, 190);
+  M5.Display.setTextColor(TFT_WHITE);
+  M5.Display.print(alerta ? "!ALERTA POSTURA!" : FRASES[caraActual]);
+}
+
+void setup() {
+  auto cfg = M5.config();
+  M5.begin(cfg);
+  Serial.begin(115200);
+  M5.Display.setRotation(0); // Vertical 135x240 px
+  M5.Speaker.setVolume(160);
+  irsend.begin();
+
+  const uint16_t bootNotes[] = {523, 659, 784, 1047};
+  tocarChiptune(bootNotes, 4, 80);
+  Serial.println("M5StickS3 Mascota Robotica iniciada");
+}
+
+void manejarBotonA() {
+  if (M5.BtnA.wasPressed()) {
+    caraActual = (caraActual + 1) % 7;
+    const uint16_t chirp[] = {523, 659, 880};
+    tocarChiptune(chirp, 3, 65);
+    Serial.printf("BtnA -> Cara #%d: %s\\n", caraActual, FRASES[caraActual]);
+  }
+}
+
+void manejarBotonB() {
+  if (M5.BtnB.wasPressed()) {
+    if (!modoBtnB_IR) {
+      fondoActual = (fondoActual + 1) % 5;
+      M5.Speaker.tone(988, 70);
+      Serial.printf("BtnB -> Fondo #%d\\n", fondoActual);
+    } else {
+      irsend.sendNEC(0x20DF10EFUL, 32); // Pulso IR 940 nm
+      M5.Speaker.tone(1950, 55);
+      Serial.println("BtnB -> Trama IR NEC 0x20DF10EF enviada");
+    }
+  }
+}
+
+void leerPosturaIMU() {
+  float ax, ay, az;
+  if (M5.Imu.getAccel(&ax, &ay, &az)) {
+    float roll  = atan2f(ax, az) * 57.2958f;
+    float pitch = atan2f(ay, az) * 57.2958f;
+    bool alerta = (fabsf(roll) > umbralPostura || fabsf(pitch) > umbralPostura);
+
+    if (alerta && millis() - ultimaAlertaMs > 1200) {
+      ultimaAlertaMs = millis();
+      const uint16_t warn[] = {880, 620};
+      tocarChiptune(warn, 2, 95);
+      Serial.printf("IMU ALERTA -> Roll: %.1f, Pitch: %.1f\\n", roll, pitch);
+    }
+    dibujarMascota(roll, pitch, alerta);
+  }
+}
+
+void loop() {
+  M5.update();
+  manejarBotonA();
+  manejarBotonB();
+  leerPosturaIMU();
+  delay(33);
+}`,
+      init: `// 01. Inicialización TFT 1.14" (ST7789) e IMU en M5StickS3
+void setup() {
+  auto cfg = M5.config();
+  M5.begin(cfg);              // Inicia pantalla, IMU, botones y altavoz
+  Serial.begin(115200);       // Requiere USB CDC On Boot: Enabled
+  M5.Display.setRotation(0);  // 135x240 px vertical
+  M5.Speaker.setVolume(160);
+  irsend.begin();
+
+  const uint16_t bootNotes[] = {523, 659, 784, 1047};
+  tocarChiptune(bootNotes, 4, 80);
+  Serial.println("M5StickS3 Mascota Robotica iniciada");
+}`,
+      btnA: `// 02. Botón A Frontal — Cicla caras y frases con voz chiptune
+void manejarBotonA() {
+  if (M5.BtnA.wasPressed()) {
+    caraActual = (caraActual + 1) % 7;
+    const uint16_t chirp[] = {523, 659, 880};
+    tocarChiptune(chirp, 3, 65);
+    Serial.printf("BtnA -> Cara #%d: %s\\n", caraActual, FRASES[caraActual]);
+  }
+}`,
+      btnB: `// 03. Botón B Lateral — Cambia fondo TFT o activa LED Infrarrojo
+void manejarBotonB() {
+  if (M5.BtnB.wasPressed()) {
+    if (!modoBtnB_IR) {
+      fondoActual = (fondoActual + 1) % 5;
+      M5.Speaker.tone(988, 70);
+      Serial.printf("BtnB -> Fondo #%d\\n", fondoActual);
+    } else {
+      irsend.sendNEC(0x20DF10EFUL, 32); // Emisor IR 940 nm
+      M5.Speaker.tone(1950, 55);
+      Serial.println("BtnB -> Trama IR NEC 0x20DF10EF enviada");
+    }
+  }
+}`,
+      imu: `// 04. IMU 6 Ejes — Cálculo de Roll/Pitch y alertas de postura
+void leerPosturaIMU() {
+  float ax, ay, az;
+  if (M5.Imu.getAccel(&ax, &ay, &az)) {
+    float roll  = atan2f(ax, az) * 57.2958f;
+    float pitch = atan2f(ay, az) * 57.2958f;
+    bool alerta = (fabsf(roll) > umbralPostura || fabsf(pitch) > umbralPostura);
+
+    if (alerta && millis() - ultimaAlertaMs > 1200) {
+      ultimaAlertaMs = millis();
+      const uint16_t warn[] = {880, 620};
+      tocarChiptune(warn, 2, 95);
+      Serial.printf("IMU ALERTA -> Roll: %.1f, Pitch: %.1f\\n", roll, pitch);
+    }
+    dibujarMascota(roll, pitch, alerta);
+  }
+}`,
+      audio: `// 05. Altavoz Integrado — Síntesis de tonos Chiptune
+void tocarChiptune(const uint16_t* notas, int cantidad, int durMs) {
+  for (int i = 0; i < cantidad; i++) {
+    M5.Speaker.tone(notas[i], durMs);
+    delay(durMs + 15);
+  }
+}`
+    };
+
+    const appState = {
+      exprIdx: 0,
+      bgIdx: 0,
+      btnBMode: 'bg',
+      roll: 0,
+      pitch: 0,
+      threshold: 30,
+      audioEnabled: true,
+      irCount: 0,
+      activeFn: 'all',
+      codeTab: 'uiflow',
+      presetId: 'upright',
+      dizzyUntil: 0,
+      bootUntil: 0,
+      irFlashUntil: 0,
+      lastAlertAt: 0,
+      lastPostureLevel: 'ok'
+    };
+
+    // Audio & animation state
+    let audioCtx = null;
+    let animFrameId = null;
+    let speakerTimer = null;
+    let blinkState = { nextBlink: 2400, closingUntil: 0 };
+    const stars = Array.from({ length: 28 }, (_, i) => ({
+      x: ((i * 73) % 250) + 10,
+      y: ((i * 137) % 410) + 40,
+      r: (i % 3 === 0) ? 2.2 : 1.3,
+      phase: i * 0.7
+    }));
+    const matrixCols = Array.from({ length: 14 }, (_, i) => ({
+      x: i * 19 + 8,
+      y: (i * 47) % 480,
+      speed: 1.1 + (i % 4) * 0.45
+    }));
+
+    // =========================================================================
+    // 2. SINTETIZADOR CHIPTUNE WEB AUDIO API (Sin archivos externos)
+    // =========================================================================
+    function ensureAudioCtx() {
+      if (!appState.audioEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChiptune(freqs, stepMs, waveType) {
+      const freqLabel = document.getElementById('tel-freq');
+      const waveLabel = document.getElementById('tel-wave');
+      const grille = document.getElementById('speaker-grille');
+
+      if (freqs.length > 0 && freqLabel) {
+        freqLabel.textContent = `${Math.round(freqs[freqs.length - 1])} Hz`;
+      }
+      if (waveLabel) {
+        waveLabel.textContent = waveType === 'triangle' ? `Triangular 8-bit` : `Cuadrada 8-bit`;
+      }
+      if (grille) {
+        grille.classList.add('sounding');
+        clearTimeout(speakerTimer);
+        speakerTimer = setTimeout(() => {
+          const g = document.getElementById('speaker-grille');
+          if (g) g.classList.remove('sounding');
+          const fl = document.getElementById('tel-freq');
+          if (fl) fl.textContent = `En espera`;
+        }, freqs.length * stepMs + 140);
+      }
+
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = waveType || 'square';
+        const start = now + idx * (stepMs / 1000);
+        const dur = (stepMs * 0.85) / 1000;
+        osc.frequency.setValueAtTime(f, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.06, start + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      });
+    }
+
+    function toggleAudio() {
+      appState.audioEnabled = !appState.audioEnabled;
+      const lbl = document.getElementById('audio-toggle-label');
+      const btn = document.getElementById('btn-audio-toggle');
+      if (lbl) lbl.textContent = appState.audioEnabled ? `Audio: Activo` : `Audio: Silenciado`;
+      if (btn) btn.classList.toggle('btn-active', !appState.audioEnabled);
+      appendSerial(appState.audioEnabled ? `Altavoz chiptune habilitado` : `Altavoz silenciado`, `ok`);
+      persistState();
+    }
+
+    function playDemoMelody() {
+      highlightTrace('audio', `Ejecutando tocarChiptune()`);
+      playChiptune([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], 85, 'square');
+      appendSerial(`Altavoz -> Melodía chiptune demo reproducida`, `ok`);
+    }
+
+    // =========================================================================
+    // 3. INTERACCIONES DE HARDWARE VIRTUAL (Botón A, Botón B, Reset, IMU)
+    // =========================================================================
+    function pressButtonA() {
+      pulsePhysicalBtn('hw-btn-a');
+      appState.dizzyUntil = 0;
+      appState.exprIdx = (appState.exprIdx + 1) % EXPRESSIONS.length;
+      const expr = EXPRESSIONS[appState.exprIdx];
+
+      playChiptune(expr.notes, 75, expr.id === 'sleepy' ? 'triangle' : 'square');
+      highlightTrace('btnA', `BtnA: ${expr.name}`);
+      appendSerial(`BtnA -> Cara #${appState.exprIdx} (${expr.name}): "${expr.phrase}"`, `ok`);
+      syncUI();
+      persistState();
+    }
+
+    function pressButtonB() {
+      pulsePhysicalBtn('hw-btn-b');
+      if (appState.btnBMode === 'bg') {
+        appState.bgIdx = (appState.bgIdx + 1) % BACKGROUNDS.length;
+        const bg = BACKGROUNDS[appState.bgIdx];
+        playChiptune([783.99, 987.77], 65, 'square');
+        highlightTrace('btnB', `BtnB: Fondo ${bg.name}`);
+        appendSerial(`BtnB -> Fondo TFT #${appState.bgIdx + 1}: ${bg.name}`, `ok`);
+      } else {
+        fireIrLed();
+      }
+      syncUI();
+      persistState();
+    }
+
+    function fireIrLed() {
+      appState.irCount += 1;
+      appState.irFlashUntil = performance.now() + 650;
+      const dot = document.getElementById('ir-emitter-dot');
+      const badge = document.getElementById('ir-wave-badge');
+      if (dot) dot.classList.add('firing');
+      if (badge) badge.classList.add('visible');
+      setTimeout(() => {
+        const d = document.getElementById('ir-emitter-dot');
+        const b = document.getElementById('ir-wave-badge');
+        if (d) d.classList.remove('firing');
+        if (b) b.classList.remove('visible');
+      }, 650);
+
+      playChiptune([1850, 2200, 1850], 45, 'square');
+      highlightTrace('btnB', `IR TX: NEC 0x20DF10EF`);
+      appendSerial(`BtnB -> Emisor IR 940 nm: NEC 0x20DF10EF (#${appState.irCount})`, `ir`);
+    }
+
+    function setBtnBMode(mode) {
+      appState.btnBMode = mode === 'ir' ? 'ir' : 'bg';
+      syncUI();
+      persistState();
+    }
+
+    function rebootDevice() {
+      pulsePhysicalBtn('hw-btn-rst');
+      appState.bootUntil = performance.now() + 1100;
+      appState.dizzyUntil = 0;
+      playChiptune([523.25, 659.25, 783.99, 1046.5], 80, 'square');
+      highlightTrace('init', `M5.begin() · Arranque`);
+      appendSerial(`ESP32-S3 RST -> Bootloader OK · M5StickS3 iniciada (240 MHz)`, `ok`);
+      syncUI();
+    }
+
+    function triggerShake() {
+      appState.dizzyUntil = performance.now() + 2600;
+      playChiptune([987.77, 830.61, 698.46, 880, 622.25, 523.25], 65, 'square');
+      highlightTrace('imu', `IMU Sacudida -> Mareo`);
+      appendSerial(`IMU -> Sacudida brusca detectada (> 2.4 g) — Mascota mareada`, `warn`);
+      syncUI();
+    }
+
+    function pulsePhysicalBtn(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('pressed');
+      setTimeout(() => {
+        const target = document.getElementById(id);
+        if (target) target.classList.remove('pressed');
+      }, 150);
+    }
+
+    // =========================================================================
+    // 4. SIMULACIÓN IMU DE 6 EJES Y POSTURA
+    // =========================================================================
+    function getPostureState(roll, pitch, threshold) {
+      if (performance.now() < appState.dizzyUntil) {
+        return { level: 'dizzy', label: `¡Mareado!`, msg: `¡Whoa! ¡Me mareo!` };
+      }
+      if (pitch <= -45) {
+        return { level: 'alert', label: `Boca abajo`, msg: `¡Ups! Estoy boca abajo` };
+      }
+      const maxTilt = Math.max(Math.abs(roll), Math.abs(pitch));
+      if (maxTilt > Math.min(80, threshold + 18)) {
+        return { level: 'alert', label: `Alerta crítica`, msg: `¡ALERTA POSTURA! Endereza` };
+      }
+      if (maxTilt > threshold) {
+        return { level: 'warn', label: `Inclinado`, msg: `¡Cuidado! Inclinado` };
+      }
+      return { level: 'ok', label: `Postura OK`, msg: null };
+    }
+
+    function updateTiltValues(newRoll, newPitch, presetKey) {
+      appState.roll = Math.max(-85, Math.min(85, Math.round(newRoll)));
+      appState.pitch = Math.max(-85, Math.min(85, Math.round(newPitch)));
+      appState.presetId = presetKey || 'custom';
+
+      const posture = getPostureState(appState.roll, appState.pitch, appState.threshold);
+      const now = performance.now();
+      if ((posture.level === 'alert' || posture.level === 'warn') &&
+          posture.level !== appState.lastPostureLevel &&
+          now - appState.lastAlertAt > 900) {
+        appState.lastAlertAt = now;
+        if (posture.level === 'alert') {
+          playChiptune([880, 620, 880], 85, 'square');
+          appendSerial(`IMU ALERTA -> Roll ${appState.roll}°, Pitch ${appState.pitch}°`, `err`);
+        } else {
+          playChiptune([660, 520], 70, 'triangle');
+          appendSerial(`IMU Aviso -> Inclinación detectada (${appState.roll}°, ${appState.pitch}°)`, `warn`);
+        }
+        highlightTrace('imu', `IMU: ${posture.label}`);
+      }
+      appState.lastPostureLevel = posture.level;
+
+      syncUI();
+    }
+
+    // Dedicated handlers for sliders (avoid snap-back)
+    function onRollSlider(val) {
+      updateTiltValues(Number(val), appState.pitch, 'custom');
+      persistState();
+    }
+
+    function onPitchSlider(val) {
+      updateTiltValues(appState.roll, Number(val), 'custom');
+      persistState();
+    }
+
+    function onThresholdSlider(val) {
+      appState.threshold = Number(val);
+      syncUI();
+      persistState();
+    }
+
+    function applyTiltPreset(roll, pitch, presetKey) {
+      updateTiltValues(roll, pitch, presetKey);
+      persistState();
+    }
+
+    function setupDirectTiltInteractions() {
+      const pad = document.getElementById('tilt-pad');
+      const stick = document.getElementById('m5-stick-3d');
+
+      function handlePadPointer(e) {
+        if (!pad) return;
+        const rect = pad.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        const r = Math.max(-85, Math.min(85, nx * 85));
+        const p = Math.max(-85, Math.min(85, -ny * 85));
+        updateTiltValues(r, p, 'custom');
+      }
+
+      if (pad) {
+        let padDragging = false;
+        pad.addEventListener('pointerdown', (e) => {
+          padDragging = true;
+          pad.setPointerCapture(e.pointerId);
+          handlePadPointer(e);
+        });
+        pad.addEventListener('pointermove', (e) => {
+          if (padDragging) handlePadPointer(e);
+        });
+        pad.addEventListener('pointerup', () => {
+          if (padDragging) {
+            padDragging = false;
+            persistState();
+          }
+        });
+        pad.addEventListener('pointercancel', () => { padDragging = false; });
+      }
+
+      if (stick) {
+        let stickDragging = false;
+        let startX = 0, startY = 0, baseRoll = 0, basePitch = 0;
+        stick.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          stickDragging = true;
+          stick.setPointerCapture(e.pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          baseRoll = appState.roll;
+          basePitch = appState.pitch;
+        });
+        stick.addEventListener('pointermove', (e) => {
+          if (!stickDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          updateTiltValues(baseRoll + dx * 0.45, basePitch - dy * 0.45, 'custom');
+        });
+        stick.addEventListener('pointerup', () => {
+          if (stickDragging) {
+            stickDragging = false;
+            persistState();
+          }
+        });
+        stick.addEventListener('pointercancel', () => { stickDragging = false; });
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE PANTALLA TFT 1.14" (270x480 Canvas)
+    // =========================================================================
+    function renderTFTFrame(now) {
+      const canvas = document.getElementById('tft-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const bg = BACKGROUNDS[appState.bgIdx];
+      const expr = EXPRESSIONS[appState.exprIdx];
+      const posture = getPostureState(appState.roll, appState.pitch, appState.threshold);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Boot splash screen
+      if (now < appState.bootUntil) {
+        ctx.fillStyle = '#080e12';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#e87a35';
+        ctx.fillRect(28, 175, W - 56, 4);
+        ctx.fillStyle = '#edf3f5';
+        ctx.font = '700 24px "Instrument Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('M5StickS3', W / 2, 212);
+        ctx.fillStyle = '#63c7d6';
+        ctx.font = '500 14px "Geist Mono", monospace';
+        ctx.fillText('ESP32-S3 · 240 MHz', W / 2, 240);
+        ctx.fillStyle = '#87d69b';
+        ctx.fillText('Iniciando IMU + TFT...', W / 2, 268);
+        animFrameId = requestAnimationFrame(renderTFTFrame);
+        return;
+      }
+
+      // 1. Background Theme
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, bg.c1);
+      grad.addColorStop(1, bg.c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated background details
+      if (bg.id === 'starfield') {
+        stars.forEach((s) => {
+          const alpha = reducedMotion ? 0.6 : (0.35 + 0.55 * Math.abs(Math.sin(now * 0.002 + s.phase)));
+          ctx.fillStyle = `rgba(237, 243, 245, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (bg.id === 'matrix') {
+        ctx.font = '600 12px "Geist Mono", monospace';
+        ctx.textAlign = 'center';
+        matrixCols.forEach((c, idx) => {
+          if (!reducedMotion) {
+            c.y = (c.y + c.speed) % (H - 60);
+          }
+          ctx.fillStyle = 'rgba(135, 214, 155, 0.25)';
+          ctx.fillText((idx % 2 === 0) ? '01' : 'S3', c.x, 45 + c.y);
+          ctx.fillStyle = 'rgba(135, 214, 155, 0.12)';
+          ctx.fillText('A5', c.x, 25 + ((c.y + 180) % (H - 60)));
+        });
+      } else if (bg.id === 'sunset') {
+        ctx.strokeStyle = 'rgba(240, 140, 112, 0.25)';
+        ctx.lineWidth = 1.5;
+        for (let y = 310; y < H; y += 22) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(232, 185, 84, 0.22)';
+        ctx.beginPath();
+        ctx.arc(W / 2, 240, 82, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bg.id === 'blueprint') {
+        ctx.strokeStyle = 'rgba(99, 199, 214, 0.14)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 27) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y < H; y += 27) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+      } else if (bg.id === 'aurora') {
+        const waveShift = reducedMotion ? 0 : Math.sin(now * 0.0015) * 20;
+        ctx.fillStyle = 'rgba(99, 199, 214, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(W / 2 + waveShift, 150, 120, 45, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(135, 214, 155, 0.13)';
+        ctx.beginPath();
+        ctx.ellipse(W / 2 - waveShift, 220, 110, 38, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Alert border pulse if posture alert
+      if (posture.level === 'alert' || posture.level === 'dizzy') {
+        const pulse = reducedMotion ? 0.75 : (0.4 + 0.55 * Math.abs(Math.sin(now * 0.009)));
+        ctx.strokeStyle = `rgba(242, 116, 116, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, W - 8, H - 8);
+      } else if (posture.level === 'warn') {
+        ctx.strokeStyle = 'rgba(232, 185, 84, 0.7)';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(3, 3, W - 6, H - 6);
+      }
+
+      // 2. Top HUD Bar
+      ctx.fillStyle = 'rgba(10, 16, 20, 0.72)';
+      ctx.fillRect(0, 0, W, 38);
+      ctx.fillStyle = bg.accent;
+      ctx.font = '700 13px "Geist Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('M5-BIT', 12, 24);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = posture.level === 'ok' ? '#87d69b' : (posture.level === 'warn' ? '#e8b954' : '#f27474');
+      ctx.fillText(posture.level === 'ok' ? '94% BAT' : posture.label.toUpperCase(), W - 12, 24);
+
+      // 3. Robotic Pet Face (Center)
+      const faceCx = W / 2 + (appState.roll * 0.28);
+      const faceCy = 195 + (appState.pitch * 0.22);
+      const pupilDx = Math.max(-10, Math.min(10, appState.roll * 0.16));
+      const pupilDy = Math.max(-8, Math.min(8, appState.pitch * 0.14));
+
+      // Natural blinking timer
+      if (now > blinkState.nextBlink) {
+        blinkState.closingUntil = now + 130;
+        blinkState.nextBlink = now + 2600 + ((appState.exprIdx * 400) % 1500);
+      }
+      const isBlinking = !reducedMotion && now < blinkState.closingUntil;
+
+      // Subtle pet frame/head outline
+      ctx.fillStyle = 'rgba(12, 18, 22, 0.52)';
+      ctx.strokeStyle = posture.level === 'alert' ? '#f27474' : bg.accent;
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, faceCx - 96, faceCy - 86, 192, 158, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      // Draw Eyes
+      const leftEyeX = faceCx - 44;
+      const rightEyeX = faceCx + 44;
+      const eyeY = faceCy - 18;
+      const eyeColor = posture.level === 'alert' || posture.level === 'dizzy' ? '#f27474' : bg.accent;
+
+      ctx.strokeStyle = eyeColor;
+      ctx.fillStyle = eyeColor;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+
+      if (posture.level === 'dizzy') {
+        // Spinning X / Spiral dizzy eyes
+        const spin = reducedMotion ? 0 : now * 0.008;
+        [leftEyeX, rightEyeX].forEach((ex) => {
+          ctx.save();
+          ctx.translate(ex, eyeY);
+          ctx.rotate(spin);
+          ctx.beginPath();
+          ctx.moveTo(-14, -14); ctx.lineTo(14, 14);
+          ctx.moveTo(14, -14); ctx.lineTo(-14, 14);
+          ctx.stroke();
+          ctx.restore();
+        });
+      } else if (posture.level === 'alert') {
+        // Worried > < eyes
+        ctx.beginPath();
+        ctx.moveTo(leftEyeX - 14, eyeY - 12); ctx.lineTo(leftEyeX + 12, eyeY); ctx.lineTo(leftEyeX - 14, eyeY + 12);
+        ctx.moveTo(rightEyeX + 14, eyeY - 12); ctx.lineTo(rightEyeX - 12, eyeY); ctx.lineTo(rightEyeX + 14, eyeY + 12);
+        ctx.stroke();
+      } else if (isBlinking || expr.id === 'sleepy') {
+        // Closed sleepy/blink eyes
+        ctx.beginPath();
+        ctx.arc(leftEyeX, eyeY, 16, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(rightEyeX, eyeY, 16, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        if (expr.id === 'sleepy') {
+          const zFloat = reducedMotion ? 0 : Math.sin(now * 0.004) * 5;
+          ctx.font = '700 18px "Geist Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Zzz', faceCx + 68, faceCy - 56 + zFloat);
+        }
+      } else if (expr.id === 'wink') {
+        // Left eye open, right eye winking
+        drawPupilEye(ctx, leftEyeX, eyeY, 20, pupilDx, pupilDy, eyeColor);
+        ctx.beginPath();
+        ctx.arc(rightEyeX, eyeY + 4, 16, 1.15 * Math.PI, 1.85 * Math.PI);
+        ctx.stroke();
+      } else if (expr.id === 'excited') {
+        // Bright happy arc eyes
+        ctx.beginPath();
+        ctx.arc(leftEyeX, eyeY + 6, 18, 1.1 * Math.PI, 1.9 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(rightEyeX, eyeY + 6, 18, 1.1 * Math.PI, 1.9 * Math.PI);
+        ctx.stroke();
+      } else if (expr.id === 'curious') {
+        drawPupilEye(ctx, leftEyeX, eyeY, 24, pupilDx, pupilDy, eyeColor);
+        drawPupilEye(ctx, rightEyeX, eyeY + 2, 16, pupilDx, pupilDy, eyeColor);
+      } else if (expr.id === 'thinking') {
+        drawPupilEye(ctx, leftEyeX, eyeY, 18, pupilDx + 5, pupilDy - 6, eyeColor);
+        drawPupilEye(ctx, rightEyeX, eyeY, 18, pupilDx + 5, pupilDy - 6, eyeColor);
+      } else if (expr.id === 'surprised') {
+        ctx.beginPath(); ctx.arc(leftEyeX, eyeY, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(leftEyeX + pupilDx * 0.4, eyeY + pupilDy * 0.4, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rightEyeX, eyeY, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(rightEyeX + pupilDx * 0.4, eyeY + pupilDy * 0.4, 7, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Happy default
+        drawPupilEye(ctx, leftEyeX, eyeY, 20, pupilDx, pupilDy, eyeColor);
+        drawPupilEye(ctx, rightEyeX, eyeY, 20, pupilDx, pupilDy, eyeColor);
+      }
+
+      // Cheeks
+      if (posture.level === 'ok' && (expr.id === 'happy' || expr.id === 'wink' || expr.id === 'excited')) {
+        ctx.fillStyle = 'rgba(240, 140, 112, 0.35)';
+        ctx.beginPath(); ctx.ellipse(leftEyeX - 12, faceCy + 14, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(rightEyeX + 12, faceCy + 14, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Draw Mouth
+      const mouthY = faceCy + 30;
+      ctx.strokeStyle = eyeColor;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      if (posture.level === 'alert' || posture.level === 'dizzy') {
+        ctx.moveTo(faceCx - 22, mouthY + 8);
+        ctx.lineTo(faceCx - 11, mouthY - 2);
+        ctx.lineTo(faceCx, mouthY + 8);
+        ctx.lineTo(faceCx + 11, mouthY - 2);
+        ctx.lineTo(faceCx + 22, mouthY + 8);
+      } else if (posture.level === 'warn' || expr.id === 'thinking') {
+        ctx.moveTo(faceCx - 16, mouthY + 2);
+        ctx.lineTo(faceCx + 16, mouthY - 2);
+      } else if (expr.id === 'surprised' || expr.id === 'curious') {
+        ctx.arc(faceCx, mouthY + 4, 8, 0, Math.PI * 2);
+      } else if (expr.id === 'sleepy') {
+        ctx.arc(faceCx, mouthY + 4, 5, 0, Math.PI * 2);
+      } else {
+        ctx.arc(faceCx, mouthY - 4, 20, 0.18 * Math.PI, 0.82 * Math.PI);
+      }
+      ctx.stroke();
+
+      // 4. Voice Phrase Speech Bubble
+      const bubbleY = 310;
+      ctx.fillStyle = 'rgba(10, 18, 22, 0.86)';
+      ctx.strokeStyle = posture.level === 'alert' ? '#f27474' : (posture.level === 'warn' ? '#e8b954' : bg.accent);
+      ctx.lineWidth = 2;
+      roundRect(ctx, 14, bubbleY, W - 28, 86, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      const displayPhrase = posture.msg || expr.phrase;
+      ctx.fillStyle = '#edf3f5';
+      ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      drawWrappedText(ctx, displayPhrase, W / 2, bubbleY + 34, W - 52, 22);
+
+      // 5. Bottom IMU & IR Strip
+      ctx.fillStyle = 'rgba(10, 16, 20, 0.82)';
+      ctx.fillRect(0, H - 58, W, 58);
+
+      // Tilt level bar
+      ctx.fillStyle = '#213138';
+      roundRect(ctx, 16, H - 44, W - 32, 10, 5);
+      ctx.fill();
+      const indicatorX = (W / 2) + (appState.roll / 85) * ((W - 44) / 2);
+      ctx.fillStyle = posture.level === 'ok' ? '#87d69b' : (posture.level === 'warn' ? '#e8b954' : '#f27474');
+      ctx.beginPath();
+      ctx.arc(indicatorX, H - 39, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#94a8b0';
+      ctx.font = '500 12px "Geist Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`R:${appState.roll}° P:${appState.pitch}°`, 16, H - 14);
+
+      ctx.textAlign = 'right';
+      if (now < appState.irFlashUntil) {
+        ctx.fillStyle = '#ff5c8a';
+        ctx.fillText('IR TX 940nm', W - 16, H - 14);
+      } else {
+        ctx.fillStyle = bg.accent;
+        ctx.fillText(bg.name, W - 16, H - 14);
+      }
+
+      animFrameId = requestAnimationFrame(renderTFTFrame);
+    }
+
+    function drawPupilEye(ctx, x, y, r, dx, dy, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#081214';
+      ctx.beginPath();
+      ctx.arc(x + dx, y + dy, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#edf3f5';
+      ctx.beginPath();
+      ctx.arc(x + dx - r * 0.18, y + dy - r * 0.18, r * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) lines.push(line);
+      const startY = lines.length === 1 ? y + 10 : y;
+      lines.slice(0, 2).forEach((l, idx) => {
+        ctx.fillText(l, x, startY + idx * lineHeight);
+      });
+    }
+
+    // =========================================================================
+    // 6. SINCRONIZACIÓN UI, BLOQUES UIFLOW 2.0 Y C++ CON RESALTADO SINTÁCTICO
+    // =========================================================================
+    function syncUI() {
+      const expr = EXPRESSIONS[appState.exprIdx];
+      const bg = BACKGROUNDS[appState.bgIdx];
+      const posture = getPostureState(appState.roll, appState.pitch, appState.threshold);
+
+      // 3D device transform
+      const stick = document.getElementById('m5-stick-3d');
+      if (stick) {
+        const rx = -appState.pitch * 0.42;
+        const ry = appState.roll * 0.42;
+        const rz = appState.roll * 0.18;
+        stick.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(1)}deg)`;
+      }
+
+      // Tilt pad puck
+      const puck = document.getElementById('tilt-pad-puck');
+      if (puck) {
+        const px = 50 + (appState.roll / 85) * 44;
+        const py = 50 - (appState.pitch / 85) * 44;
+        puck.style.left = `${px.toFixed(1)}%`;
+        puck.style.top = `${py.toFixed(1)}%`;
+      }
+
+      // Sliders & numeric labels
+      const sRoll = document.getElementById('slider-roll');
+      const sPitch = document.getElementById('slider-pitch');
+      const sThresh = document.getElementById('slider-threshold');
+      if (sRoll) sRoll.value = String(appState.roll);
+      if (sPitch) sPitch.value = String(appState.pitch);
+      if (sThresh) sThresh.value = String(appState.threshold);
+
+      const vRoll = document.getElementById('val-roll');
+      const vPitch = document.getElementById('val-pitch');
+      const vThresh = document.getElementById('val-threshold');
+      if (vRoll) vRoll.textContent = `${appState.roll}°`;
+      if (vPitch) vPitch.textContent = `${appState.pitch}°`;
+      if (vThresh) vThresh.textContent = `${appState.threshold}°`;
+
+      // Status chips
+      const statusChip = document.getElementById('device-status-chip');
+      if (statusChip) {
+        statusChip.textContent = posture.label;
+        statusChip.className = `status-chip ${posture.level === 'warn' ? 'warn' : (posture.level === 'alert' || posture.level === 'dizzy' ? 'alert' : '')}`;
+      }
+      const chipExpr = document.getElementById('chip-expr');
+      if (chipExpr) chipExpr.textContent = `Cara: ${expr.name}`;
+      const chipBg = document.getElementById('chip-bg');
+      if (chipBg) chipBg.textContent = `Fondo: ${bg.name}`;
+
+      // Button B mode UI
+      const btnModeBg = document.getElementById('mode-b-bg');
+      const btnModeIr = document.getElementById('mode-b-ir');
+      const btnBLabel = document.getElementById('btn-b-action-label');
+      if (btnModeBg) btnModeBg.classList.toggle('active', appState.btnBMode === 'bg');
+      if (btnModeIr) btnModeIr.classList.toggle('active', appState.btnBMode === 'ir');
+      if (btnBLabel) {
+        btnBLabel.textContent = appState.btnBMode === 'bg' ? `Botón B: Cambiar Fondo` : `Botón B: Pulso LED IR`;
+      }
+
+      // Preset button highlight
+      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+      if (appState.presetId !== 'custom') {
+        const activePreset = document.getElementById(`preset-${appState.presetId}`);
+        if (activePreset) activePreset.classList.add('active');
+      }
+
+      // Telemetry Metrics
+      const telAngles = document.getElementById('tel-angles');
+      const telPosture = document.getElementById('tel-posture-state');
+      if (telAngles) telAngles.textContent = `${appState.roll}° / ${appState.pitch}°`;
+      if (telPosture) {
+        telPosture.textContent = posture.label;
+        telPosture.className = `metric-delta ${posture.level === 'warn' ? 'warn' : (posture.level === 'alert' || posture.level === 'dizzy' ? 'alert' : '')}`;
+      }
+
+      const rRad = (appState.roll * Math.PI) / 180;
+      const pRad = (appState.pitch * Math.PI) / 180;
+      const ax = Math.sin(rRad);
+      const ay = Math.sin(pRad);
+      const az = Math.cos(rRad) * Math.cos(pRad);
+      const telAccel = document.getElementById('tel-accel');
+      const telAccelZ = document.getElementById('tel-accel-z');
+      if (telAccel) telAccel.textContent = `${ax.toFixed(2)}, ${ay.toFixed(2)}`;
+      if (telAccelZ) telAccelZ.textContent = `Z: ${az >= 0 ? '+' : ''}${az.toFixed(2)} g`;
+
+      const telIr = document.getElementById('tel-ir-count');
+      const telBg = document.getElementById('tel-bg-name');
+      if (telIr) telIr.textContent = `${appState.irCount} ${appState.irCount === 1 ? 'pulso' : 'pulsos'}`;
+      if (telBg) telBg.textContent = `Fondo #${appState.bgIdx + 1} / 5`;
+
+      // Dynamic pills inside Blockly blocks
+      const bExpr = document.getElementById('blk-val-expr');
+      const bBg = document.getElementById('blk-val-bg');
+      const bPhrase = document.getElementById('blk-val-phrase');
+      const bMode = document.getElementById('blk-val-bmode');
+      const bThresh = document.getElementById('blk-val-thresh');
+      if (bExpr) bExpr.textContent = `cara = ${expr.name}`;
+      if (bBg) bBg.textContent = `fondo = ${bg.name}`;
+      if (bPhrase) bPhrase.textContent = `"${expr.phrase}"`;
+      if (bMode) bMode.textContent = appState.btnBMode === 'bg' ? `modoBotonB == "FONDO"` : `modoBotonB == "IR_TX"`;
+      if (bThresh) bThresh.textContent = `|roll| > ${appState.threshold}° o |pitch| > ${appState.threshold}°`;
+
+      // MicroPython live reflection
+      renderMicroPythonPreview();
+    }
+
+    function selectFunction(fnKey) {
+      appState.activeFn = fnKey;
+      document.querySelectorAll('.fn-card-btn').forEach((btn) => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`fn-btn-${fnKey}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Filter UIFlow 2.0 block stacks
+      document.querySelectorAll('.block-stack-card').forEach((card) => {
+        const match = fnKey === 'all' || card.dataset.fn === fnKey;
+        card.classList.toggle('hidden', !match);
+      });
+
+      // Update C++ viewer
+      renderCppCode();
+      persistState();
+    }
+
+    function setCodeTab(tabKey) {
+      appState.codeTab = tabKey;
+      document.querySelectorAll('.seg-tab').forEach((t) => t.classList.remove('active'));
+      const activeTab = document.getElementById(`tab-${tabKey}`);
+      if (activeTab) activeTab.classList.add('active');
+
+      const vUi = document.getElementById('view-uiflow');
+      const vCpp = document.getElementById('view-cpp');
+      const vSetup = document.getElementById('view-setup');
+      if (vUi) vUi.classList.toggle('hidden', tabKey !== 'uiflow');
+      if (vCpp) vCpp.classList.toggle('hidden', tabKey !== 'cpp');
+      if (vSetup) vSetup.classList.toggle('hidden', tabKey !== 'setup');
+
+      persistState();
+    }
+
+    function highlightTrace(fnKey, labelText) {
+      const pill = document.getElementById('active-trace-pill');
+      if (pill) pill.textContent = labelText;
+
+      const btn = document.getElementById(`fn-btn-${fnKey}`);
+      const card = document.getElementById(`blk-card-${fnKey}`);
+      if (btn) {
+        btn.classList.add('executing');
+        setTimeout(() => {
+          const b = document.getElementById(`fn-btn-${fnKey}`);
+          if (b) b.classList.remove('executing');
+        }, 700);
+      }
+      if (card) {
+        card.classList.add('highlighted');
+        setTimeout(() => {
+          const c = document.getElementById(`blk-card-${fnKey}`);
+          if (c) c.classList.remove('highlighted');
+        }, 900);
+      }
+    }
+
+    // Safe single-pass syntax highlighter (escapes HTML first, then wraps tokens)
+    function highlightSyntax(rawCode, lang) {
+      let escaped = rawCode
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const placeholders = [];
+      function stash(html) {
+        const idx = placeholders.length;
+        placeholders.push(html);
+        return `\u0000${idx}\u0000`;
+      }
+
+      // Comments
+      if (lang === 'python') {
+        escaped = escaped.replace(/(#[^\n]*)/g, (m) => stash(`<span class="syn-cmt">${m}</span>`));
+      } else {
+        escaped = escaped.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)/g, (m) => stash(`<span class="syn-cmt">${m}</span>`));
+      }
+
+      // Strings
+      escaped = escaped.replace(/("(?:\\.|[^"\\])*")/g, (m) => stash(`<span class="syn-str">${m}</span>`));
+
+      // Keywords & types
+      const kwRegex = lang === 'python'
+        ? /\b(import|from|def|if|elif|else|while|for|in|return|True|False|and|or|not|pass)\b/g
+        : /\b(#include|void|int|float|bool|const|char|unsigned|long|uint16_t|if|else|for|return|true|false|auto)\b/g;
+
+      escaped = escaped.replace(kwRegex, '<span class="syn-kw">$1</span>');
+      escaped = escaped.replace(/\b(M5|Imu|Display|Speaker|BtnA|BtnB|Serial|irsend|Widgets)\b/g, '<span class="syn-type">$1</span>');
+      escaped = escaped.replace(/\b(0x[0-9A-Fa-f]+UL?|\d+\.\d+f?|\d+)\b/g, '<span class="syn-num">$1</span>');
+      escaped = escaped.replace(/\u0000(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]);
+      return escaped;
+    }
+
+    function renderCppCode() {
+      const pre = document.getElementById('cpp-code-pre');
+      const fname = document.getElementById('cpp-filename-label');
+      const code = CPP_SECTIONS[appState.activeFn] || CPP_SECTIONS.all;
+      if (pre) pre.innerHTML = highlightSyntax(code, 'cpp');
+      if (fname) {
+        fname.textContent = appState.activeFn === 'all'
+          ? `M5StickS3_Mascota_Robotica.ino`
+          : `M5StickS3_${appState.activeFn}.cpp`;
+      }
+    }
+
+    function getMicroPythonSource() {
+      const expr = EXPRESSIONS[appState.exprIdx];
+      const bg = BACKGROUNDS[appState.bgIdx];
+      return `# Código MicroPython generado por UIFlow 2.0 (M5StickS3)
+import M5
+from M5 import Widgets, BtnA, BtnB, Speaker, Imu
+import math, time
+
+cara_idx = ${appState.exprIdx}  # Actual: ${expr.name}
+fondo_idx = ${appState.bgIdx} # Actual: ${bg.name}
+modo_ir = ${appState.btnBMode === 'ir' ? 'True' : 'False'}
+umbral = ${appState.threshold}
+
+def al_pulsar_btnA(state):
+  global cara_idx
+  cara_idx = (cara_idx + 1) % 7
+  Speaker.tone(659, 75)
+
+def al_pulsar_btnB(state):
+  global fondo_idx
+  if modo_ir:
+    Speaker.tone(1950, 55) # Emite pulso IR NEC 940 nm
+  else:
+    fondo_idx = (fondo_idx + 1) % 5
+    Speaker.tone(988, 70)
+
+M5.begin()
+BtnA.setCallback(type=BtnA.CB_TYPE.WAS_CLICKED, cb=al_pulsar_btnA)
+BtnB.setCallback(type=BtnB.CB_TYPE.WAS_CLICKED, cb=al_pulsar_btnB)
+
+while True:
+  M5.update()
+  ax, ay, az = Imu.getAccel()
+  roll = math.atan2(ax, az) * 57.3
+  pitch = math.atan2(ay, az) * 57.3
+  if abs(roll) > umbral or abs(pitch) > umbral:
+    Speaker.tone(880, 90)
+  time.sleep_ms(33)`;
+    }
+
+    function renderMicroPythonPreview() {
+      const pre = document.getElementById('micropython-code-pre');
+      if (pre) pre.innerHTML = highlightSyntax(getMicroPythonSource(), 'python');
+    }
+
+    function copyCode(which, btnEl) {
+      const text = which === 'micropython'
+        ? getMicroPythonSource()
+        : (CPP_SECTIONS[appState.activeFn] || CPP_SECTIONS.all);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showCopyFeedback(btnEl);
+        }).catch(() => {
+          showCopyFeedback(btnEl);
+        });
+      } else {
+        showCopyFeedback(btnEl);
+      }
+    }
+
+    function showCopyFeedback(btnEl) {
+      if (!btnEl) return;
+      const prev = btnEl.innerHTML;
+      btnEl.textContent = `¡Copiado!`;
+      setTimeout(() => {
+        btnEl.innerHTML = prev;
+        if (window.lucide && window.lucide.createIcons) {
+          window.lucide.createIcons();
+        }
+      }, 1400);
+    }
+
+    function downloadIno() {
+      const content = CPP_SECTIONS.all;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'M5StickS3_Mascota_Robotica.ino'
+        });
+        appendSerial(`Descargado: M5StickS3_Mascota_Robotica.ino`, `ok`);
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'M5StickS3_Mascota_Robotica.ino';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // 7. CONSOLA SERIE Y RESET EN LÍNEA
+    // =========================================================================
+    function appendSerial(msg, level) {
+      const box = document.getElementById('serial-console');
+      if (!box) return;
+      const d = new Date();
+      const ts = `${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+      const row = document.createElement('div');
+      row.className = 'serial-line';
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'serial-time';
+      timeSpan.textContent = `[${ts}]`;
+      const msgSpan = document.createElement('span');
+      msgSpan.className = `serial-msg ${level || ''}`;
+      msgSpan.textContent = msg;
+      row.appendChild(timeSpan);
+      row.appendChild(msgSpan);
+      box.appendChild(row);
+      while (box.children.length > 24) {
+        box.removeChild(box.firstChild);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearSerial() {
+      const box = document.getElementById('serial-console');
+      if (box) box.innerHTML = '';
+      appendSerial(`Monitor serie limpiado (115200 baud)`, `ok`);
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = `Confirmar reinicio`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            const s = btn.querySelector('span');
+            if (s) s.textContent = `Reiniciar`;
+          }
+        }, 3200);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = `Reiniciar`;
+
+      appState.exprIdx = 0;
+      appState.bgIdx = 0;
+      appState.btnBMode = 'bg';
+      appState.roll = 0;
+      appState.pitch = 0;
+      appState.threshold = 30;
+      appState.irCount = 0;
+      appState.presetId = 'upright';
+      appState.activeFn = 'all';
+      appState.codeTab = 'uiflow';
+
+      selectFunction('all');
+      setCodeTab('uiflow');
+      rebootDevice();
+      syncUI();
+      persistState();
+    }
+
+    // =========================================================================
+    // 8. PERSISTENCIA DE ESTADO (notebookAppApi) E INICIALIZACIÓN
+    // =========================================================================
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          exprIdx: appState.exprIdx,
+          bgIdx: appState.bgIdx,
+          btnBMode: appState.btnBMode,
+          roll: appState.roll,
+          pitch: appState.pitch,
+          threshold: appState.threshold,
+          audioEnabled: appState.audioEnabled,
+          irCount: appState.irCount,
+          activeFn: appState.activeFn,
+          codeTab: appState.codeTab,
+          presetId: appState.presetId
+        });
+      } catch (e) {
+        // Silent fallback in standalone preview
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.exprIdx === 'number') appState.exprIdx = saved.exprIdx % EXPRESSIONS.length;
+            if (typeof saved.bgIdx === 'number') appState.bgIdx = saved.bgIdx % BACKGROUNDS.length;
+            if (saved.btnBMode === 'ir' || saved.btnBMode === 'bg') appState.btnBMode = saved.btnBMode;
+            if (typeof saved.roll === 'number') appState.roll = saved.roll;
+            if (typeof saved.pitch === 'number') appState.pitch = saved.pitch;
+            if (typeof saved.threshold === 'number') appState.threshold = saved.threshold;
+            if (typeof saved.audioEnabled === 'boolean') appState.audioEnabled = saved.audioEnabled;
+            if (typeof saved.irCount === 'number') appState.irCount = saved.irCount;
+            if (typeof saved.activeFn === 'string') appState.activeFn = saved.activeFn;
+            if (typeof saved.codeTab === 'string') appState.codeTab = saved.codeTab;
+            if (typeof saved.presetId === 'string') appState.presetId = saved.presetId;
+          }
+        } catch (e) {
+          // Ignore storage read failure
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      const audioLbl = document.getElementById('audio-toggle-label');
+      const audioBtn = document.getElementById('btn-audio-toggle');
+      if (audioLbl) audioLbl.textContent = appState.audioEnabled ? `Audio: Activo` : `Audio: Silenciado`;
+      if (audioBtn) audioBtn.classList.toggle('btn-active', !appState.audioEnabled);
+
+      setupDirectTiltInteractions();
+      selectFunction(appState.activeFn);
+      setCodeTab(appState.codeTab);
+      syncUI();
+      appendSerial(`M5StickS3 ESP32-S3 lista · Pulsa [A], [B] o inclina el IMU`, `ok`);
+
+      // Keyboard shortcuts (A, B, R)
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'a') pressButtonA();
+        else if (k === 'b') pressButtonB();
+        else if (k === 'r') rebootDevice();
+      });
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(renderTFTFrame);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
